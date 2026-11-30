@@ -3,6 +3,7 @@ use crate::runner::{Runner, runner};
 pub mod y2015;
 pub mod y2024;
 pub mod y2025;
+pub mod y2026;
 
 pub fn lookup(year: u16, day: u8) -> Option<Runner> {
     Some(match (year, day) {
@@ -49,6 +50,19 @@ pub fn lookup(year: u16, day: u8) -> Option<Runner> {
         (2025, 10) => runner::<y2025::day10::Solution>(),
         (2025, 11) => runner::<y2025::day11::Solution>(),
         (2025, 12) => runner::<y2025::day12::Solution>(),
+
+        (2026, 1) => runner::<y2026::day01::Solution>(),
+        // (2026, 2) => runner::<y2026::day02::Solution>(),
+        // (2026, 3) => runner::<y2026::day03::Solution>(),
+        // (2026, 4) => runner::<y2026::day04::Solution>(),
+        // (2026, 5) => runner::<y2026::day05::Solution>(),
+        // (2026, 6) => runner::<y2026::day06::Solution>(),
+        // (2026, 7) => runner::<y2026::day07::Solution>(),
+        // (2026, 8) => runner::<y2026::day08::Solution>(),
+        // (2026, 9) => runner::<y2026::day09::Solution>(),
+        // (2026, 10) => runner::<y2026::day10::Solution>(),
+        // (2026, 11) => runner::<y2026::day11::Solution>(),
+        // (2026, 12) => runner::<y2026::day12::Solution>(),
         _ => return None,
     })
 }
