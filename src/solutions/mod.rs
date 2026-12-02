@@ -52,7 +52,7 @@ pub fn lookup(year: u16, day: u8) -> Option<Runner> {
         (2025, 12) => runner::<y2025::day12::Solution>(),
 
         (2026, 1) => runner::<y2026::day01::Solution>(),
-        // (2026, 2) => runner::<y2026::day02::Solution>(),
+        (2026, 2) => runner::<y2026::day02::Solution>(),
         // (2026, 3) => runner::<y2026::day03::Solution>(),
         // (2026, 4) => runner::<y2026::day04::Solution>(),
         // (2026, 5) => runner::<y2026::day05::Solution>(),
