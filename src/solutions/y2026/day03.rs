@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use crate::{AoCSolution, direction::Direction, grid::Grid, point::Point};
+use crate::{AoCSolution, grid::Grid, point::Point};
 
 #[derive(Default)]
 pub struct Solution {}
@@ -13,39 +13,53 @@ impl AoCSolution for Solution {
     }
 
     fn part1(&self, data: &Self::Parsed) -> impl Display {
-        let mut rows: Vec<Vec<isize>> = vec![Vec::new(); data.height()];
-        for p in data.find_all('#') {
-            rows[p.y as usize].push(p.x);
-        }
-
-        let down = Direction::South.delta();
+        let w = data.width() as isize;
+        let is_square_corner = |p: Point| data.get(p) == Some('#');
 
         let mut res = 0;
 
-        // Get the list of all '#'s line by line
-        for (y, xs) in rows.iter().enumerate() {
-            let y = y as isize;
+        for p0 in data.find_all('#') {
+            for dx in 1..w - p0.x {
+                let forward_move = Point::new(dx, 0); // Right side
+                let down_move = forward_move.rotate_right(); // Rotated and now points down
 
-            for (i, &x1) in xs.iter().enumerate() {
-                // Check remaining x pos right of the current one
-                for &x2 in &xs[i + 1..] {
-                    let distance = x2 - x1;
-                    let left = Point::new(x1, y);
-                    let right = Point::new(x2, y);
+                if is_square_corner(p0 + forward_move)
+                    && is_square_corner(p0 + forward_move + down_move)
+                    && is_square_corner(p0 + down_move)
+                {
+                    res += 1;
+                }
+            }
+        }
 
-                    if data.get(left + down * distance) == Some('#')
-                        && data.get(right + down * distance) == Some('#')
+        res
+    }
+
+    fn part2(&self, data: &Self::Parsed) -> impl Display {
+        let w = data.width() as isize;
+        let h = data.height() as isize;
+
+        let is_square_corner = |p: Point| data.get(p) == Some('#');
+
+        let mut res = 0;
+
+        for p0 in data.find_all('#') {
+            for dx in 1..w - p0.x {
+                for dy in 0..h - p0.y {
+                    let forward_move = Point::new(dx, dy);
+                    let down_move = forward_move.rotate_right();
+
+                    if is_square_corner(p0 + forward_move)
+                        && is_square_corner(p0 + forward_move + down_move)
+                        && is_square_corner(p0 + down_move)
                     {
                         res += 1;
                     }
                 }
             }
         }
-        res
-    }
 
-    fn part2(&self, data: &Self::Parsed) -> impl Display {
-        todo!()
+        res
     }
 }
 
@@ -53,48 +67,48 @@ impl AoCSolution for Solution {
 mod tests {
     use super::*;
 
-    const EXAMPLE_INPUT1: &str = r"
+    const EXAMPLE_INPUT_A1: &str = r"
 #...#
 .....
 .....
 .....
 #...#";
 
-    const EXAMPLE_INPUT2: &str = r"
+    const EXAMPLE_INPUT_A2: &str = r"
 .#..#
 .....
 .....
 .#..#
 .....";
 
-    const EXAMPLE_INPUT3: &str = r"
+    const EXAMPLE_INPUT_A3: &str = r"
 .....
 .....
 .##..
 .##..
 .....";
 
-    const EXAMPLE_INPUT4: &str = r"
+    const EXAMPLE_INPUT_A4: &str = r"
 #.###
 .##.#
 ##.##
 .#.#.
 .##.#";
 
-    const EXAMPLE_INPUT5: &str = r"
+    const EXAMPLE_INPUT_A5: &str = r"
 #..#
 .##.
 .##.
 #..#";
 
-    const EXAMPLE_INPUT6: &str = r"
+    const EXAMPLE_INPUT_A6: &str = r"
 #...#
 .....
 ..#.#
 .....
 #.#.#";
 
-    const EXAMPLE_INPUT7: &str = r"
+    const EXAMPLE_INPUT_A7: &str = r"
 #...#..
 .......
 ..#...#
@@ -103,35 +117,72 @@ mod tests {
 .......
 ..#...#";
 
-    const EXAMPLE_INPUT8: &str = r"
+    const EXAMPLE_INPUT_A8: &str = r"
 #.#.#
 .....
 #.#.#
 .....
 #.#.#";
 
-    const EXAMPLE_INPUT9: &str = r"
+    const EXAMPLE_INPUT_A9: &str = r"
 #####
 #####
 #####
 #####
 #####";
 
+    const EXAMPLE_INPUT_B1: &str = r"
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#";
+
+    const EXAMPLE_INPUT_B2: &str = r"
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..";
+
+    const EXAMPLE_INPUT_B3: &str = r"
+#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+
+    const EXAMPLE_INPUT_B4: &str = r"
+#######
+#######
+#######
+#######
+#######
+#######
+#######";
+
     #[test]
     fn test_part1() {
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT1), "1");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT2), "1");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT3), "1");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT4), "1");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT5), "2");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT6), "2");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT7), "2");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT8), "5");
-        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT9), "30");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A1), "1");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A2), "1");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A3), "1");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A4), "1");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A5), "2");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A6), "2");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A7), "2");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A8), "5");
+        assert_eq!(Solution::default().solve1(EXAMPLE_INPUT_A9), "30");
     }
 
     #[test]
     fn test_part2() {
-        assert_eq!(Solution::default().solve2(EXAMPLE_INPUT1), "");
+        assert_eq!(Solution::default().solve2(EXAMPLE_INPUT_B1), "6");
+        assert_eq!(Solution::default().solve2(EXAMPLE_INPUT_B2), "6");
+        assert_eq!(Solution::default().solve2(EXAMPLE_INPUT_B3), "5");
+        assert_eq!(Solution::default().solve2(EXAMPLE_INPUT_B4), "196");
     }
 }

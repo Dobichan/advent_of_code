@@ -40,6 +40,12 @@ impl Point {
         all
     };
 
+    // Think of the point as a vector where x and y is the number of steps to get there.
+    // A rotate right then is the steps rotated right one time
+    pub const fn rotate_right(self) -> Self {
+        Self::new(-self.y, self.x)
+    }
+
     pub fn manhattan_distance(self, other: Self) -> isize {
         (other.x - self.x).abs() + (other.y - self.y).abs()
     }
